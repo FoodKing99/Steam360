@@ -1,5 +1,7 @@
-:HL["/Steam360/_next/static/chunks/35eytlmt2aals.css","style"]
+:HL["/Steam360/_next/static/chunks/1oj5ln6uqah60.css","style"]
+:HL["/Steam360/blades/dark/wing_big.svg","image"]
+:HL["/Steam360/blades/dark/wing_big_rt.svg","image"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"undertale","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"games","h":96,"c":"$Q2"}]]
-0:{"b":"Yk16W9CeZSwUPNhaemrbi","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"AOykA2B-oRXGgNIeyyHc5","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
