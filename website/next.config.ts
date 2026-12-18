@@ -1,10 +1,9 @@
 import type { NextConfig } from 'next';
 
-const repoBasePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-
 const nextConfig: NextConfig = {
   output: 'export',
-  basePath: repoBasePath,
+  basePath: '/Steam360',
+  assetPrefix: '/Steam360',
   trailingSlash: true,
   images: {
     unoptimized: true,
