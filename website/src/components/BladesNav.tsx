@@ -35,13 +35,13 @@ export function BladesNav() {
     <header className="blade-header sticky top-0 z-40 w-full">
       <nav
         aria-label="Primary blades"
-        className="mx-auto flex max-w-6xl items-end gap-2 overflow-x-auto px-4 pt-3"
+        className="mx-auto flex max-w-6xl items-end gap-1.5 overflow-x-auto px-4 pt-3 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
       >
         <Link
           href="/dashboard"
           aria-label="Steam360 Home"
           onClick={() => playSfx("x360_select.wav")}
-          className="orb mb-1.5 shrink-0"
+          className="orb mb-1.5 mr-1 shrink-0"
         >
           360
         </Link>
@@ -65,7 +65,7 @@ export function BladesNav() {
               style={
                 isActive
                   ? {
-                      backgroundImage: `linear-gradient(180deg, rgba(16, 28, 18, 0.35), rgba(8, 14, 10, 0.72)), url("${bladeBgUrl}")`,
+                      backgroundImage: `linear-gradient(180deg, rgba(16, 28, 18, 0.25), rgba(8, 14, 10, 0.65)), url("${bladeBgUrl}")`,
                       backgroundSize: "cover",
                       backgroundPosition: "center",
                     }
