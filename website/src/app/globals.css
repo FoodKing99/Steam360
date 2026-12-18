@@ -1,0 +1,17 @@
+﻿@import "tailwindcss";
+
+:root {
+  --bg-blade: #0b0e0b;
+  --bg-card: #141914;
+  --bg-elevated: #1c241c;
+  --xbox-green: #107c10;
+  --xbox-green-bright: #52b043;
+  --text-primary: #f2f5f2;
+  --text-muted: #9aa89a;
+  --border-subtle: #273327;
+}
+
+body {
+  background-color: var(--bg-blade);
+  color: var(--text-primary);
+}
