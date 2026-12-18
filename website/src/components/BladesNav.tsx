@@ -2,21 +2,34 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCallback, useRef } from "react";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "/Steam360";
 
 const BLADES = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/games", label: "Games" },
-  { href: "/downloads", label: "Downloads" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/profile", label: "Profile" },
+  { href: "/dashboard", label: "Dashboard", blade: 1 },
+  { href: "/games", label: "Games", blade: 2 },
+  { href: "/downloads", label: "Downloads", blade: 3 },
+  { href: "/leaderboard", label: "Leaderboard", blade: 4 },
+  { href: "/profile", label: "Profile", blade: 5 },
 ];
 
 export function BladesNav() {
   const pathname = usePathname() ?? "";
-  const bladeBgUrl = `${BASE_PATH}/blades/blade_2_bgcolor.svg`;
-  const bladeEdgeUrl = `${BASE_PATH}/blades/blade_2_open.svg`;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const playSfx = useCallback((file: string) => {
+    try {
+      if (!audioRef.current) {
+        audioRef.current = new Audio();
+      }
+      audioRef.current.src = `${BASE_PATH}/sounds/${file}`;
+      audioRef.current.volume = 0.25;
+      void audioRef.current.play().catch(() => {});
+    } catch {
+      // Ignore audio errors on restricted devices
+    }
+  }, []);
 
   return (
     <header className="blade-header sticky top-0 z-40 w-full">
@@ -27,6 +40,7 @@ export function BladesNav() {
         <Link
           href="/dashboard"
           aria-label="Steam360 Home"
+          onClick={() => playSfx("x360_select.wav")}
           className="orb mb-1.5 shrink-0"
         >
           360
@@ -38,11 +52,16 @@ export function BladesNav() {
             pathname === `${blade.href}/` ||
             pathname.startsWith(`${blade.href}/`);
 
+          const bladeBgUrl = `${BASE_PATH}/blades/dark/blade_${blade.blade}_bgcolor.svg`;
+          const bladeEdgeUrl = `${BASE_PATH}/blades/dark/blade_${blade.blade}_open.svg`;
+
           return (
             <Link
               key={blade.href}
               href={blade.href}
               aria-current={isActive ? "page" : undefined}
+              onMouseEnter={() => playSfx("x360_focus.wav")}
+              onClick={() => playSfx("x360_select.wav")}
               style={
                 isActive
                   ? {
