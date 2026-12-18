@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -9,8 +10,15 @@ import {
 } from '@/lib/supabase/queries';
 import type { Game } from '@/lib/types';
 
+type GameWithPatch = Game & {
+  steam_app_id?: string | number | null;
+  patch_version?: string | null;
+  patch_url?: string | null;
+  target_exe_path?: string | null;
+};
+
 export default function GameDetailClient({ slug }: { slug: string }) {
-  const [game, setGame] = useState<Game | null>(null);
+  const [game, setGame] = useState<GameWithPatch | null>(null);
   const [achievements, setAchievements] = useState<AchievementItem[]>([]);
   const [unlockedIds, setUnlockedIds] = useState<Set<string>>(new Set());
   const [userId, setUserId] = useState<string | null>(null);
@@ -20,7 +28,7 @@ export default function GameDetailClient({ slug }: { slug: string }) {
 
   useEffect(() => {
     (async () => {
-      const foundGame = await getGameBySlug(slug);
+      const foundGame = (await getGameBySlug(slug)) as GameWithPatch | null;
       setGame(foundGame);
 
       if (foundGame) {
@@ -92,8 +100,13 @@ export default function GameDetailClient({ slug }: { slug: string }) {
 
   if (!game) {
     return (
-      <div className="rounded-xl border border-[#273327] bg-[#141914] p-6 text-sm text-[#9aa89a]">
-        Game not found in catalog (<span className="font-mono text-white">{slug}</span>).
+      <div className="space-y-3 rounded-xl border border-[#273327] bg-[#141914] p-6 text-sm text-[#9aa89a]">
+        <p>
+          Game not found in catalog (<span className="font-mono text-white">{slug}</span>).
+        </p>
+        <Link href="/games" className="inline-block text-sm font-semibold text-[#52b043] hover:underline">
+          Back to Games Catalog
+        </Link>
       </div>
     );
   }
@@ -103,16 +116,45 @@ export default function GameDetailClient({ slug }: { slug: string }) {
     0
   );
 
+  const patchHref = game.patch_url?.trim() || null;
+
   return (
     <div className="space-y-6">
+      <div>
+        <Link href="/games" className="text-sm text-[#9aa89a] hover:text-white">
+          Back to Games Catalog
+        </Link>
+      </div>
+
       <div className="rounded-xl border border-[#273327] bg-[#141914] p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+          <div className="space-y-2">
             <h1 className="text-3xl font-bold text-white">{game.title}</h1>
-            <p className="mt-1 text-sm text-[#9aa89a]">{game.description}</p>
-            <p className="mt-2 text-xs text-[#9aa89a]">
+            <p className="text-sm text-[#9aa89a]">{game.description}</p>
+            <p className="text-xs text-[#9aa89a]">
               Status: {game.compatibility_status}  Integration: {game.integration_version}
+              {game.steam_app_id ? `  AppID: ${game.steam_app_id}` : ''}
             </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {patchHref ? (
+                <a
+                  href={patchHref}
+                  download
+                  className="inline-flex items-center rounded-lg bg-[#107c10] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#52b043] hover:text-[#0f130f]"
+                >
+                  Download EXE Patch{game.patch_version ? ` (v${game.patch_version})` : ''}
+                </a>
+              ) : (
+                <span className="inline-flex items-center rounded-lg border border-[#273327] bg-[#0f130f] px-3 py-2 text-xs text-[#9aa89a]">
+                  EXE Delta Patch: Pending Release
+                </span>
+              )}
+              {game.target_exe_path && (
+                <span className="text-xs text-[#9aa89a]">
+                  Target: <span className="font-mono text-white">{game.target_exe_path}</span>
+                </span>
+              )}
+            </div>
           </div>
           <div className="text-right">
             <p className="text-xs font-semibold text-[#52b043] uppercase">Max ShaoScore</p>
