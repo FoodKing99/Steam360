@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
 export const metadata: Metadata = {
-  title: 'Steam360 - Classic Gamerscore & Achievements for Steam',
+  title: 'Steam360 - Classic ShaoScore & Achievements for Steam',
   description: 'Independent achievement platform inspired by the classic Xbox 360 dashboard.',
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

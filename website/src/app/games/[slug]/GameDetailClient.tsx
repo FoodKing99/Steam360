@@ -115,9 +115,9 @@ export default function GameDetailClient({ slug }: { slug: string }) {
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs font-semibold text-[#52b043] uppercase">Max Gamerscore</p>
+            <p className="text-xs font-semibold text-[#52b043] uppercase">Max ShaoScore</p>
             <p className="text-3xl font-black text-[#52b043]">
-              {game.max_gamerscore || totalAchievementScore}G
+              {game.max_gamerscore || totalAchievementScore}SS
             </p>
           </div>
         </div>
@@ -182,7 +182,7 @@ export default function GameDetailClient({ slug }: { slug: string }) {
                     </p>
                   </div>
                   <span className="text-lg font-black text-[#52b043]">
-                    {ach.gamerscore}G
+                    {ach.gamerscore}SS
                   </span>
                 </button>
               );

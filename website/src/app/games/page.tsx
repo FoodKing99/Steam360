@@ -31,7 +31,7 @@ export default function GamesPage() {
             <div key={game.id} className="rounded-lg border border-[#273327] bg-[#141914] p-5">
               <div className="flex items-center justify-between">
                 <span className="rounded bg-[#107c10]/20 px-2 py-0.5 text-xs font-semibold text-[#52b043]">v{game.integration_version}</span>
-                <span className="text-sm font-bold text-[#52b043]">{game.max_gamerscore}G</span>
+                <span className="text-sm font-bold text-[#52b043]">{game.max_ShaoScore}SS</span>
               </div>
               <h2 className="mt-3 text-lg font-bold text-white">{game.title}</h2>
               <p className="mt-1 text-sm text-[#9aa89a]">{game.description}</p>
