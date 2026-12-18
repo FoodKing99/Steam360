@@ -8,10 +8,3 @@
   --blades-text-main: #f4f7f4;
   --blades-text-muted: #b5c2b6;
 }
-
-body {
-  background: radial-gradient(circle at 20% 0%, #2e3d2f 0%, var(--blades-bg-top) 35%, var(--blades-bg-bottom) 100%);
-  color: var(--blades-text-main);
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  min-height: 100vh;
-}

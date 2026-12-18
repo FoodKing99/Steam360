@@ -19,11 +19,19 @@ export function BladesNav() {
   const bladeEdgeUrl = `${BASE_PATH}/blades/blade_2_open.svg`;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#0d130e]/95 backdrop-blur-md">
+    <header className="blade-header sticky top-0 z-40 w-full">
       <nav
         aria-label="Primary blades"
         className="mx-auto flex max-w-6xl items-end gap-2 overflow-x-auto px-4 pt-3"
       >
+        <Link
+          href="/dashboard"
+          aria-label="Steam360 Home"
+          className="orb mb-1.5 shrink-0"
+        >
+          360
+        </Link>
+
         {BLADES.map((blade) => {
           const isActive =
             pathname === blade.href ||
@@ -47,7 +55,7 @@ export function BladesNav() {
               className={[
                 "group relative flex shrink-0 items-center gap-2 rounded-t-xl border px-4 py-2.5 text-sm font-semibold tracking-wide whitespace-nowrap transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff66]",
                 isActive
-                  ? "-mb-px translate-y-0 border-[#c8ff66]/85 pb-3 text-white shadow-[0_-4px_24px_rgba(118,185,0,0.38)]"
+                  ? "-mb-px border-[#c8ff66]/85 pb-3 text-white shadow-[0_-4px_24px_rgba(118,185,0,0.38)]"
                   : "border-white/12 bg-gradient-to-b from-[#28312a] to-[#171d18] text-[#c7d3c9] hover:-translate-y-0.5 hover:border-white/30 hover:text-white",
               ].join(" ")}
             >
