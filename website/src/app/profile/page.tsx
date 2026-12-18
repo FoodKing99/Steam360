@@ -43,7 +43,7 @@ export default function ProfilePage() {
           <p className="text-xs text-[#9aa89a]">Joined {new Date(profile.created_at).toLocaleDateString()} | {profile.is_public ? 'Public' : 'Private'}</p>
         </div>
         <div className="rounded-lg border border-[#52b043]/50 bg-[#0b0e0b] px-5 py-3 text-right">
-          <div className="text-2xl font-black text-[#52b043]">{profile.ShaoScore}SS</div>
+          <div className="text-2xl font-black text-[#52b043]">{profile.gamerscore}SS</div>
           <div className="text-xs text-[#9aa89a]">Verified ShaoScore</div>
         </div>
       </div>
