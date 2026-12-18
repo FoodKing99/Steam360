@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { getPatcherReleases } from '@/lib/supabase/queries';
 import type { PatcherRelease } from '@/lib/types';
 
+const ENV_DELTA_PATCHER_URL = process.env.NEXT_PUBLIC_DELTA_PATCHER_URL?.trim() || '';
+
 export default function DownloadsPage() {
   const [releases, setReleases] = useState<PatcherRelease[]>([]);
   const [loading, setLoading] = useState(true);
@@ -15,28 +17,47 @@ export default function DownloadsPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const latestRelease = releases.find((r) => r.is_latest) ?? releases[0] ?? null;
+  const primaryDeltaPatcherUrl = ENV_DELTA_PATCHER_URL || latestRelease?.download_url || '';
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="blade-title">Steam360 Patcher Downloads</h1>
-        <p className="mt-3 text-sm text-muted">
-          Windows 10 (64-bit) patcher releases with SHA-256 verification hashes.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="blade-title">Steam360 Delta Patcher</h1>
+          <p className="mt-3 text-sm text-muted">
+            Applies delta patch files to <code className="text-white">data.win</code> or a game{' '}
+            <code className="text-white">.exe</code> on Windows 10 (64-bit) with SHA-256 verification.
+          </p>
+        </div>
+        {primaryDeltaPatcherUrl ? (
+          <a href={primaryDeltaPatcherUrl} className="btn btn-green">
+            Download Delta Patcher
+          </a>
+        ) : null}
       </div>
 
       <div className="panel panel-accent p-5 text-sm text-muted">
-        <p className="font-semibold text-white">Windows 10 system requirements</p>
+        <p className="font-semibold text-white">Delta Patcher &amp; Target Rules</p>
         <ul className="mt-2 list-inside list-disc space-y-1">
-          <li>OS: Windows 10 (64-bit)</li>
-          <li>Storage: At least 200 MB free space</li>
+          <li>Targets <code className="text-white">data.win</code> when present, or the game&apos;s target <code className="text-white">.exe</code>.</li>
+          <li>Creates a <code className="text-white">.bak</code> backup before writing the delta-patched file.</li>
+          <li>OS: Windows 10 (64-bit) with at least 200 MB free space.</li>
         </ul>
       </div>
 
       {loading ? (
-        <p className="text-sm text-muted">Checking releases...</p>
+        <p className="text-sm text-muted">Checking delta patcher releases...</p>
       ) : releases.length === 0 ? (
         <div className="panel p-6 text-sm text-muted">
-          No patcher releases published yet in <code className="text-white">patcher_releases</code>.
+          No delta patcher releases published yet in <code className="text-white">patcher_releases</code>.
+          {primaryDeltaPatcherUrl ? (
+            <div className="mt-3">
+              <a href={primaryDeltaPatcherUrl} className="btn btn-green">
+                Go to Delta Patcher Download
+              </a>
+            </div>
+          ) : null}
         </div>
       ) : (
         <div className="space-y-4">
@@ -44,11 +65,11 @@ export default function DownloadsPage() {
             <div key={rel.id} className="panel p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold text-white">
-                  Steam360 Patcher v{rel.version}
+                  Steam360 Delta Patcher v{rel.version}
                   {rel.is_latest && <span className="pill pill-green ml-2 align-middle">Latest</span>}
                 </h2>
                 <a href={rel.download_url} className="btn btn-green">
-                  Download
+                  Download Delta Patcher
                 </a>
               </div>
               <p className="mt-2 text-sm text-muted">{rel.release_notes}</p>
