@@ -13,6 +13,9 @@ export default function GameDetailClient({ slug }: { slug: string }) {
   const [game, setGame] = useState<Game | null>(null);
   const [achievements, setAchievements] = useState<AchievementItem[]>([]);
   const [unlockedIds, setUnlockedIds] = useState<Set<string>>(new Set());
+  const [userId, setUserId] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,6 +31,8 @@ export default function GameDetailClient({ slug }: { slug: string }) {
         const {
           data: { user },
         } = await sb.auth.getUser();
+
+        setUserId(user?.id ?? null);
 
         if (user && achList.length > 0) {
           const { data: unlocks } = await sb
@@ -48,6 +53,38 @@ export default function GameDetailClient({ slug }: { slug: string }) {
       setLoading(false);
     })();
   }, [slug]);
+
+  async function handleUnlock(achievementId: string) {
+    setStatusMessage(null);
+
+    if (!userId) {
+      setStatusMessage('Sign in on /dashboard first to unlock achievements.');
+      return;
+    }
+
+    if (unlockedIds.has(achievementId) || busyId) {
+      return;
+    }
+
+    setBusyId(achievementId);
+    const sb = createClient();
+    const { error } = await sb.from('achievement_unlocks').insert({
+      user_id: userId,
+      achievement_id: achievementId,
+    });
+
+    if (error) {
+      setStatusMessage(error.message);
+    } else {
+      setUnlockedIds((prev) => {
+        const next = new Set(prev);
+        next.add(achievementId);
+        return next;
+      });
+    }
+
+    setBusyId(null);
+  }
 
   if (loading) {
     return <p className="text-sm text-[#9aa89a]">Loading game achievements...</p>;
@@ -74,7 +111,7 @@ export default function GameDetailClient({ slug }: { slug: string }) {
             <h1 className="text-3xl font-bold text-white">{game.title}</h1>
             <p className="mt-1 text-sm text-[#9aa89a]">{game.description}</p>
             <p className="mt-2 text-xs text-[#9aa89a]">
-              Status: {game.compatibility_status} • Integration: {game.integration_version}
+              Status: {game.compatibility_status}  Integration: {game.integration_version}
             </p>
           </div>
           <div className="text-right">
@@ -85,6 +122,12 @@ export default function GameDetailClient({ slug }: { slug: string }) {
           </div>
         </div>
       </div>
+
+      {statusMessage && (
+        <div className="rounded-lg border border-[#273327] bg-[#141914] px-4 py-3 text-sm text-[#9aa89a]">
+          {statusMessage}
+        </div>
+      )}
 
       <div className="space-y-3">
         <h2 className="text-xl font-bold text-white">
@@ -99,13 +142,18 @@ export default function GameDetailClient({ slug }: { slug: string }) {
           <div className="space-y-2">
             {achievements.map((ach) => {
               const isUnlocked = unlockedIds.has(ach.id);
+              const isBusy = busyId === ach.id;
+
               return (
-                <div
+                <button
                   key={ach.id}
-                  className={`flex flex-wrap items-center justify-between gap-4 rounded-lg border px-4 py-3 ${
+                  type="button"
+                  onClick={() => handleUnlock(ach.id)}
+                  disabled={isUnlocked || isBusy}
+                  className={`flex w-full flex-wrap items-center justify-between gap-4 rounded-lg border px-4 py-3 text-left transition ${
                     isUnlocked
-                      ? 'border-[#52b043]/60 bg-[#141914]'
-                      : 'border-[#273327] bg-[#0f130f]'
+                      ? 'cursor-default border-[#52b043]/60 bg-[#141914]'
+                      : 'cursor-pointer border-[#273327] bg-[#0f130f] hover:border-[#52b043]/50 hover:bg-[#141914]'
                   }`}
                 >
                   <div>
@@ -121,6 +169,11 @@ export default function GameDetailClient({ slug }: { slug: string }) {
                           Unlocked
                         </span>
                       )}
+                      {!isUnlocked && (
+                        <span className="text-xs text-[#9aa89a]">
+                          {isBusy ? 'Unlocking...' : 'Click to unlock'}
+                        </span>
+                      )}
                     </div>
                     <p className="mt-1 text-sm text-[#9aa89a]">
                       {ach.is_hidden && !isUnlocked
@@ -131,7 +184,7 @@ export default function GameDetailClient({ slug }: { slug: string }) {
                   <span className="text-lg font-black text-[#52b043]">
                     {ach.gamerscore}G
                   </span>
-                </div>
+                </button>
               );
             })}
           </div>
