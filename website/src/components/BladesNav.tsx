@@ -14,45 +14,52 @@ const BLADES = [
 ];
 
 export function BladesNav() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const bladeBgUrl = `${BASE_PATH}/blades/blade_2_bgcolor.svg`;
   const bladeEdgeUrl = `${BASE_PATH}/blades/blade_2_open.svg`;
 
   return (
-    <header className="w-full border-b border-white/10 bg-[#121813]/95 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-end gap-2 overflow-x-auto px-4 pt-3">
+    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#0d130e]/95 backdrop-blur-md">
+      <nav
+        aria-label="Primary blades"
+        className="mx-auto flex max-w-6xl items-end gap-2 overflow-x-auto px-4 pt-3"
+      >
         {BLADES.map((blade) => {
-          const active = pathname === blade.href || pathname?.startsWith(`${blade.href}/`);
+          const isActive =
+            pathname === blade.href ||
+            pathname === `${blade.href}/` ||
+            pathname.startsWith(`${blade.href}/`);
 
           return (
             <Link
               key={blade.href}
               href={blade.href}
+              aria-current={isActive ? "page" : undefined}
               style={
-                active
+                isActive
                   ? {
-                      backgroundImage: `linear-gradient(90deg, rgba(12, 18, 13, 0.55), rgba(12, 18, 13, 0.25)), url("${bladeBgUrl}")`,
+                      backgroundImage: `linear-gradient(180deg, rgba(16, 28, 18, 0.35), rgba(8, 14, 10, 0.72)), url("${bladeBgUrl}")`,
                       backgroundSize: "cover",
                       backgroundPosition: "center",
                     }
                   : undefined
               }
               className={[
-                "relative flex shrink-0 items-center gap-2 rounded-t-xl border px-4 py-2.5 text-sm font-semibold tracking-wide whitespace-nowrap transition-all",
-                active
-                  ? "text-white border-[#c8ff66]/80 shadow-[0_0_20px_rgba(118,185,0,0.45)] pr-2"
-                  : "bg-gradient-to-b from-[#2f3831] to-[#1b211c] text-[#cfd9d0] border-white/15 hover:text-white hover:border-white/30",
+                "group relative flex shrink-0 items-center gap-2 rounded-t-xl border px-4 py-2.5 text-sm font-semibold tracking-wide whitespace-nowrap transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff66]",
+                isActive
+                  ? "-mb-px translate-y-0 border-[#c8ff66]/85 pb-3 text-white shadow-[0_-4px_24px_rgba(118,185,0,0.38)]"
+                  : "border-white/12 bg-gradient-to-b from-[#28312a] to-[#171d18] text-[#c7d3c9] hover:-translate-y-0.5 hover:border-white/30 hover:text-white",
               ].join(" ")}
             >
               <span className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                 {blade.label}
               </span>
-              {active && (
+              {isActive && (
                 <img
                   src={bladeEdgeUrl}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none h-7 w-auto shrink-0 select-none rounded-sm"
+                  className="pointer-events-none h-6 w-auto shrink-0 select-none opacity-95"
                 />
               )}
             </Link>
