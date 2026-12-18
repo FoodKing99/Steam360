@@ -1,4 +1,4 @@
-﻿import type { NextConfig } from 'next';
+import type { NextConfig } from 'next';
 
 const repoBasePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
