@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { getCoverUrl, withBasePath } from '@/lib/assets';
 import { createClient } from '@/lib/supabase/client';
 import {
   getAchievementsForGame,
@@ -10,15 +11,9 @@ import {
 } from '@/lib/supabase/queries';
 import type { Game } from '@/lib/types';
 
-type GameWithPatch = Game & {
-  steam_app_id?: string | number | null;
-  patch_version?: string | null;
-  patch_url?: string | null;
-  target_exe_path?: string | null;
-};
-
 export default function GameDetailClient({ slug }: { slug: string }) {
-  const [game, setGame] = useState<GameWithPatch | null>(null);
+  const [game, setGame] = useState<Game | null>(null);
+  const [coverFailed, setCoverFailed] = useState(false);
   const [achievements, setAchievements] = useState<AchievementItem[]>([]);
   const [unlockedIds, setUnlockedIds] = useState<Set<string>>(new Set());
   const [userId, setUserId] = useState<string | null>(null);
@@ -27,8 +22,9 @@ export default function GameDetailClient({ slug }: { slug: string }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setCoverFailed(false);
     (async () => {
-      const foundGame = (await getGameBySlug(slug)) as GameWithPatch | null;
+      const foundGame = await getGameBySlug(slug);
       setGame(foundGame);
 
       if (foundGame) {
@@ -95,16 +91,16 @@ export default function GameDetailClient({ slug }: { slug: string }) {
   }
 
   if (loading) {
-    return <p className="text-sm text-[#9aa89a]">Loading game achievements...</p>;
+    return <p className="text-sm text-[var(--color-muted)]">Loading game achievements...</p>;
   }
 
   if (!game) {
     return (
-      <div className="space-y-3 rounded-xl border border-[#273327] bg-[#141914] p-6 text-sm text-[#9aa89a]">
+      <div className="panel space-y-3 p-6 text-sm text-[var(--color-muted)]">
         <p>
           Game not found in catalog (<span className="font-mono text-white">{slug}</span>).
         </p>
-        <Link href="/games" className="inline-block text-sm font-semibold text-[#52b043] hover:underline">
+        <Link href="/games" className="btn btn-green">
           Back to Games Catalog
         </Link>
       </div>
@@ -116,57 +112,81 @@ export default function GameDetailClient({ slug }: { slug: string }) {
     0
   );
 
-  const patchHref = game.patch_url?.trim() || null;
+  const rawPatchUrl = game.patch_url?.trim() || game.patch_manifest_url?.trim() || '';
+  const patchHref = rawPatchUrl ? withBasePath(rawPatchUrl) : null;
+  const coverSrc = !coverFailed ? getCoverUrl(game) : null;
 
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/games" className="text-sm text-[#9aa89a] hover:text-white">
+        <Link href="/games" className="text-sm text-[var(--color-muted)] hover:text-white">
           Back to Games Catalog
         </Link>
       </div>
 
-      <div className="rounded-xl border border-[#273327] bg-[#141914] p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold text-white">{game.title}</h1>
-            <p className="text-sm text-[#9aa89a]">{game.description}</p>
-            <p className="text-xs text-[#9aa89a]">
-              Status: {game.compatibility_status}  Integration: {game.integration_version}
-              {game.steam_app_id ? `  AppID: ${game.steam_app_id}` : ''}
-            </p>
+      <div className="panel panel-accent overflow-hidden">
+        <div className="grid gap-6 p-6 md:grid-cols-[220px_1fr]">
+          <div className="cover-frame relative aspect-[3/4] w-full overflow-hidden rounded">
+            {coverSrc ? (
+              <img
+                src={coverSrc}
+                alt={`${game.title} cover art`}
+                onError={() => setCoverFailed(true)}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="cover-fallback flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
+                <span className="cover-disc" aria-hidden="true" />
+                <span className="text-xs font-bold tracking-wider text-white/90 uppercase">
+                  {game.title}
+                </span>
+              </div>
+            )}
+            <div className="cover-gloss" />
+          </div>
+
+          <div className="flex flex-col justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="space-y-2">
+                <h1 className="blade-title">{game.title}</h1>
+                <p className="text-sm text-[var(--color-muted)]">{game.description}</p>
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[var(--color-muted)]">
+                  <span className="pill">{game.compatibility_status}</span>
+                  <span className="pill">v{game.integration_version}</span>
+                  {game.steam_app_id && <span className="pill">AppID {game.steam_app_id}</span>}
+                </div>
+              </div>
+
+              <div className="text-right">
+                <p className="text-xs font-semibold tracking-wider text-[var(--color-xgreen-bright)] uppercase">
+                  Max ShaoScore
+                </p>
+                <p className="text-3xl font-black text-[var(--color-xgreen-bright)]">
+                  {game.max_gamerscore || totalAchievementScore}SS
+                </p>
+              </div>
+            </div>
+
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {patchHref ? (
-                <a
-                  href={patchHref}
-                  download
-                  className="inline-flex items-center rounded-lg bg-[#107c10] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#52b043] hover:text-[#0f130f]"
-                >
+                <a href={patchHref} download className="btn btn-green">
                   Download EXE Patch{game.patch_version ? ` (v${game.patch_version})` : ''}
                 </a>
               ) : (
-                <span className="inline-flex items-center rounded-lg border border-[#273327] bg-[#0f130f] px-3 py-2 text-xs text-[#9aa89a]">
-                  EXE Delta Patch: Pending Release
-                </span>
+                <span className="pill">EXE Delta Patch: Pending Release</span>
               )}
               {game.target_exe_path && (
-                <span className="text-xs text-[#9aa89a]">
-                  Target: <span className="font-mono text-white">{game.target_exe_path}</span>
+                <span className="text-xs text-[var(--color-muted)]">
+                  Target EXE: <span className="font-mono text-white">{game.target_exe_path}</span>
                 </span>
               )}
             </div>
-          </div>
-          <div className="text-right">
-            <p className="text-xs font-semibold text-[#52b043] uppercase">Max ShaoScore</p>
-            <p className="text-3xl font-black text-[#52b043]">
-              {game.max_gamerscore || totalAchievementScore}SS
-            </p>
           </div>
         </div>
       </div>
 
       {statusMessage && (
-        <div className="rounded-lg border border-[#273327] bg-[#141914] px-4 py-3 text-sm text-[#9aa89a]">
+        <div className="panel px-4 py-3 text-sm text-[var(--color-silver)]">
           {statusMessage}
         </div>
       )}
@@ -177,7 +197,7 @@ export default function GameDetailClient({ slug }: { slug: string }) {
         </h2>
 
         {achievements.length === 0 ? (
-          <div className="rounded-lg border border-[#273327] bg-[#141914] p-5 text-sm text-[#9aa89a]">
+          <div className="panel p-5 text-sm text-[var(--color-muted)]">
             No achievements seeded for this game yet.
           </div>
         ) : (
@@ -192,38 +212,32 @@ export default function GameDetailClient({ slug }: { slug: string }) {
                   type="button"
                   onClick={() => handleUnlock(ach.id)}
                   disabled={isUnlocked || isBusy}
-                  className={`flex w-full flex-wrap items-center justify-between gap-4 rounded-lg border px-4 py-3 text-left transition ${
-                    isUnlocked
-                      ? 'cursor-default border-[#52b043]/60 bg-[#141914]'
-                      : 'cursor-pointer border-[#273327] bg-[#0f130f] hover:border-[#52b043]/50 hover:bg-[#141914]'
+                  className={`panel tile flex w-full flex-wrap items-center justify-between gap-4 px-4 py-3 text-left ${
+                    isUnlocked ? 'panel-accent cursor-default' : 'cursor-pointer'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-white">
                         {ach.is_hidden && !isUnlocked ? 'Secret Achievement' : ach.title}
                       </span>
-                      <span className="rounded bg-[#1c241c] px-2 py-0.5 text-xs text-[#9aa89a]">
-                        {ach.difficulty}
-                      </span>
+                      <span className="pill">{ach.difficulty}</span>
                       {isUnlocked && (
-                        <span className="rounded bg-[#107c10] px-2 py-0.5 text-xs font-semibold text-white">
-                          Unlocked
-                        </span>
+                        <span className="pill pill-green">Unlocked</span>
                       )}
                       {!isUnlocked && (
-                        <span className="text-xs text-[#9aa89a]">
+                        <span className="text-xs text-[var(--color-muted)]">
                           {isBusy ? 'Unlocking...' : 'Click to unlock'}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-sm text-[#9aa89a]">
+                    <p className="mt-1 text-sm text-[var(--color-muted)]">
                       {ach.is_hidden && !isUnlocked
                         ? 'Unlock this achievement to reveal details.'
                         : ach.description}
                     </p>
                   </div>
-                  <span className="text-lg font-black text-[#52b043]">
+                  <span className="text-lg font-black text-[var(--color-xgreen-bright)]">
                     {ach.gamerscore}SS
                   </span>
                 </button>

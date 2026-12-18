@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { AuroraCoverFlow } from '@/components/AuroraCoverFlow';
+import { GameCover } from '@/components/GameCover';
 import { createClient } from '@/lib/supabase/client';
 import type { Game } from '@/lib/types';
 
@@ -13,7 +15,7 @@ export default function GamesPage() {
   useEffect(() => {
     (async () => {
       const { data } = await createClient().from('games').select('*').order('title');
-      setGames(data ?? []);
+      setGames((data as Game[] | null) ?? []);
       setLoading(false);
     })();
   }, []);
@@ -22,45 +24,64 @@ export default function GamesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-white">Games Catalog</h1>
-          <p className="text-sm text-[#9aa89a]">Supported titles and Steam360 achievement integrations.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex-1">
+          <h1 className="blade-title">Games Catalog</h1>
+          <p className="mt-2 text-sm text-[var(--color-muted)]">
+            Supported titles, per-game EXE delta patches, and ShaoScore (SS) integrations.
+          </p>
         </div>
         <input
           type="text"
           placeholder="Search games..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded border border-[#273327] bg-[#141914] px-3 py-2 text-sm text-white sm:w-64"
+          className="field w-full text-sm sm:w-64"
         />
       </div>
 
       {loading ? (
-        <p className="text-sm text-[#9aa89a]">Loading catalog...</p>
-      ) : filtered.length === 0 ? (
-        <div className="rounded-lg border border-[#273327] bg-[#141914] p-6 text-sm text-[#9aa89a]">
+        <p className="text-sm text-[var(--color-muted)]">Loading catalog...</p>
+      ) : games.length === 0 ? (
+        <div className="panel p-6 text-sm text-[var(--color-muted)]">
           No games in Supabase yet. Add rows to the <code className="text-white">games</code> table.
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((game) => (
-            <Link
-              key={game.id}
-              href={`/games/${encodeURIComponent(game.slug)}`}
-              className="block rounded-lg border border-[#273327] bg-[#141914] p-5 transition hover:border-[#52b043]/60 hover:bg-[#192119]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="rounded bg-[#107c10]/20 px-2 py-0.5 text-xs font-semibold text-[#52b043]">
-                  v{game.integration_version}
-                </span>
-                <span className="text-sm font-bold text-[#52b043]">{game.max_gamerscore}SS</span>
-              </div>
-              <h2 className="mt-3 text-lg font-bold text-white">{game.title}</h2>
-              <p className="mt-1 text-sm text-[#9aa89a]">{game.description}</p>
-            </Link>
-          ))}
-        </div>
+        <>
+          <AuroraCoverFlow games={games} />
+
+          {filtered.length === 0 ? (
+            <div className="panel p-6 text-sm text-[var(--color-muted)]">
+              No games match &ldquo;{search}&rdquo;.
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((game) => (
+                <Link
+                  key={game.id}
+                  href={`/games/${encodeURIComponent(game.slug)}`}
+                  className="panel tile block overflow-hidden"
+                >
+                  <div className="p-4 pb-0">
+                    <GameCover game={game} className="aspect-[2/3] w-full" />
+                  </div>
+                  <div className="p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="pill pill-green">v{game.integration_version}</span>
+                      <span className="text-sm font-black text-[var(--color-xgreen-bright)]">
+                        {game.max_gamerscore}SS
+                      </span>
+                    </div>
+                    <h2 className="mt-3 text-lg font-bold text-white">{game.title}</h2>
+                    <p className="mt-1 line-clamp-2 text-sm text-[var(--color-muted)]">
+                      {game.description}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

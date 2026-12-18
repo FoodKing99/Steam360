@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "gameSlug": "undertale",
+  "steamAppId": 391540,
+  "patchVersion": "1.0.0",
+  "targets": [
+    {
+      "path": "data.win",
+      "originalSha256": "REPLACE_WITH_64_HEX_SHA256_OF_ORIGINAL_data.win",
+      "patchedSha256": "REPLACE_WITH_64_HEX_SHA256_OF_PATCHED_data.win",
+      "delta": "deltas/data.win.xdelta",
+      "deltaSha256": "REPLACE_WITH_64_HEX_SHA256_OF_DELTA_FILE"
+    },
+    {
+      "path": "UNDERTALE.exe",
+      "originalSha256": "REPLACE_WITH_64_HEX_SHA256_OF_ORIGINAL_UNDERTALE.exe",
+      "patchedSha256": "REPLACE_WITH_64_HEX_SHA256_OF_PATCHED_UNDERTALE.exe",
+      "delta": "deltas/UNDERTALE.exe.xdelta",
+      "deltaSha256": "REPLACE_WITH_64_HEX_SHA256_OF_DELTA_FILE"
+    }
+  ]
+}

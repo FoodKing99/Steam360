@@ -16,25 +16,25 @@ export default function LoginPage() {
     const { error: err } = await createClient().auth.signInWithPassword({ email, password });
     setLoading(false);
     if (err) { setError(err.message); return; }
-    router.push('/profile');
+    router.push('/dashboard');
     router.refresh();
   }
   return (
-    <div className="mx-auto max-w-md rounded-xl border border-[#273327] bg-[#141914] p-6">
-      <h1 className="text-2xl font-bold text-white">Sign In to Steam360</h1>
+    <div className="panel panel-accent mx-auto max-w-md p-6">
+      <h1 className="text-2xl font-light text-white">Sign In to Steam360</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label className="block text-sm font-medium">Email</label>
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded border border-[#273327] bg-[#0b0e0b] px-3 py-2 text-white" />
+          <label className="block text-sm font-medium text-silver">Email</label>
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="field mt-1" />
         </div>
         <div>
-          <label className="block text-sm font-medium">Password</label>
-          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded border border-[#273327] bg-[#0b0e0b] px-3 py-2 text-white" />
+          <label className="block text-sm font-medium text-silver">Password</label>
+          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="field mt-1" />
         </div>
         {error && <p className="text-sm text-red-400">{error}</p>}
-        <button type="submit" disabled={loading} className="w-full rounded bg-[#107c10] py-2.5 text-sm font-bold text-white hover:bg-[#52b043] hover:text-black">{loading ? 'Signing in...' : 'Sign In'}</button>
+        <button type="submit" disabled={loading} className="btn btn-green w-full">{loading ? 'Signing in...' : 'Sign In'}</button>
       </form>
-      <p className="mt-4 text-sm text-[#9aa89a]">Need an account? <Link href="/register" className="text-[#52b043] hover:underline">Create one</Link></p>
+      <p className="mt-4 text-sm text-muted">Need an account? <Link href="/register" className="text-xgreen-bright hover:underline">Create one</Link></p>
     </div>
   );
 }
